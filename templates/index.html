@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本機 AI 生圖工作流系統（示範版）</title>
+<meta name="description" content="Flask + ComfyUI REST API + SQLite 圖庫 + Ollama 拆選項 + PWA 的本機 AI 生圖工作流示範">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>本機 AI 生圖工作流系統</h1>
+  <p class="sub">Flask 後端 · REST API 串 ComfyUI · SQLite 圖庫快照 · Ollama 拆選項 · PWA</p>
+  <p id="status" class="badge">檢查 ComfyUI 狀態中…</p>
+</header>
+
+<section class="card" id="settingsCard">
+  <h2>連結設定（自己有 ComfyUI 就填這裡）</h2>
+  <p class="warn">⚠️ 設定只存在你自己的瀏覽器（localStorage），<strong>伺服器不儲存</strong>；
+  清除瀏覽器資料，設定就消失；共用電腦用完請按清除設定。</p>
+  <div class="settings-grid">
+    <label>ComfyUI 網址
+      <input id="comfyUrl" type="url" inputmode="url" placeholder="http://127.0.0.1:8188"
+             autocomplete="off" spellcheck="false">
+    </label>
+    <label>Ollama 網址（可選，拆選項用）
+      <input id="ollamaUrl" type="url" inputmode="url" placeholder="http://127.0.0.1:11434"
+             autocomplete="off" spellcheck="false">
+    </label>
+  </div>
+  <div class="row">
+    <button id="testBtn" class="ghost">連線測試</button>
+    <button id="saveBtn" class="primary">儲存並連結</button>
+    <button id="clearBtn" class="ghost">清除設定</button>
+  </div>
+  <p id="settingsInfo" class="hint"></p>
+  <p class="hint">需先在本機啟動 ComfyUI，且與瀏覽器同機、或區網可達
+  （區網連別台電腦時，ComfyUI 啟動要加 <code>--listen 0.0.0.0</code>；
+  若瀏覽器跨來源被擋，可加 <code>--enable-cors-header</code>）。
+  連上後自動切真實生成；連不上維持 Mock 展示，不會假造圖片。
+  Ollama 沒填或連不上時，拆選項自動用規則關鍵字降級。</p>
+</section>
+
+<section class="card">
+  <h2>架構流程</h2>
+  <ol class="flow">
+    <li>選選項 / 講一句話</li><li>相容檢查</li><li>組提示詞</li>
+    <li>POST ComfyUI（mock 降級）</li><li>結果＋選項快照入 SQLite</li><li>圖庫回填重生</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>一句話拆選項（Ollama / 規則降級）</h2>
+  <div class="row">
+    <input id="sentence" placeholder="例：黃昏海岸的水彩全景" aria-label="一句話描述">
+    <button id="parseBtn">拆選項</button>
+  </div>
+  <p id="parseInfo" class="hint"></p>
+</section>
+
+<section class="card">
+  <h2>選項精靈</h2>
+  <div id="wizard"></div>
+  <div class="row">
+    <label>批次
+      <select id="batch"><option>1</option><option>2</option><option>4</option></select>
+    </label>
+    <button id="randomBtn" class="ghost">隨機相容組合</button>
+    <button id="genBtn" class="primary">生成</button>
+  </div>
+  <p id="genInfo" class="hint"></p>
+</section>
+
+<section class="card">
+  <h2>圖庫（SQLite 快照）</h2>
+  <div class="row">
+    <input id="search" placeholder="搜尋提示詞 / 選項" aria-label="搜尋圖庫">
+    <label><input type="checkbox" id="favOnly"> 只看星標</label>
+  </div>
+  <div id="gallery" class="grid"></div>
+  <p id="galleryEmpty" class="hint">尚無生成紀錄，先生成一張吧。</p>
+</section>
+
+<section class="card">
+  <h2>手機區網操作</h2>
+  <p id="lan" class="hint">查詢中…</p>
+</section>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
